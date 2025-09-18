@@ -10,7 +10,8 @@
             text-align: center; margin-bottom: 20px;
         }
         textarea { width: 100%; height: 300px; }
-        button { padding: 10px 20px; }
+        button { padding: 10px 20px; margin-top: 10px; }
+        label { display: block; margin-top: 15px; }
     </style>
 </head>
 <body>
@@ -19,12 +20,23 @@
 
     <form method="POST" enctype="multipart/form-data">
         <div class="dropzone">
-            <input type="file" name="document" required>
+            <input type="file" id="file-input" name="document">
             <p>Drag & Drop or Choose File</p>
         </div>
 
-        <label for="n_questions">Number of Questions:</label><br>
-        <input type="number" name="n_questions" min="1" max="50" value="5" required><br><br>
+        <p style="text-align:center;">OR</p>
+
+        <label for="url">Enter a URL:</label>
+        <input type="text" id="url-input" name="url" placeholder="https://example.com/study-material">
+
+
+        <label for="n_questions">Number of Questions:</label>
+        <input type="number" name="n_questions" min="1" max="50" value="5" required>
+
+        <label for="user_range">
+            Page range (e.g. 1-5) for PDFs/PPTs OR Time range (e.g. 0:30-1:20) for videos (Optional):
+        </label>
+        <input type="text" name="user_range" placeholder="Leave empty for entire document/video">
 
         <button type="submit">Generate MCQs</button>
     </form>
@@ -32,8 +44,36 @@
     {% if generated %}
         <h3>✅ Generated MCQs</h3>
         <textarea rows="15" cols="80" readonly>{{ mcqs }}</textarea>
-        <a href="/download"><button>Download CSV</button></a>
+        <br>
+        <a href="/download"><button type="button">Download DOCX</button></a>
     {% endif %}
 </div>
+<script>
+    const fileInput = document.getElementById('file-input');
+    const urlInput = document.getElementById('url-input');
+
+    fileInput.addEventListener('change', () => {
+        if (fileInput.files.length > 0) {
+            urlInput.disabled = true;
+            urlInput.value = '';
+        }
+    });
+
+    urlInput.addEventListener('input', () => {
+        if (urlInput.value.trim() !== '') {
+            fileInput.disabled = true;
+        } else {
+            fileInput.disabled = false;
+            urlInput.disabled = false;
+        }
+    });
+
+    document.querySelector('form').addEventListener('submit', (e) => {
+        if (fileInput.files.length === 0 && urlInput.value.trim() === '') {
+            e.preventDefault();
+            alert('Please upload a file or enter a URL.');
+        }
+    });
+</script>
 </body>
 </html>
